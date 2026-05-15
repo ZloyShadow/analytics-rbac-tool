@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  analytics-iam-manager:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: analytics-iam-manager
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist SQLite database
+      - iam-data:/data
+      # Optional: Mount Docker socket for Docker socket connections
+      # - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - SECRET_KEY=change-this-in-production-use-strong-random-key
+      - DATABASE_PATH=/data/analytics_iam.db
+      - DEBUG=false
+    restart: unless-stopped
+    networks:
+      - analytics-network
+
+  # Example ClickHouse connection (optional - for testing)
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse-test
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DB=default
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=password
+    networks:
+      - analytics-network
+    profiles:
+      - with-clickhouse
+
+  # Example Superset connection (optional - for testing)
+  superset:
+    image: apache/superset:latest
+    container_name: superset-test
+    ports:
+      - "8088:8088"
+    volumes:
+      - superset-home:/app/superset_home
+    environment:
+      - SUPERSET_SECRET_KEY=change-this-in-production
+      - SUPERSET_ADMIN_USERNAME=admin
+      - SUPERSET_ADMIN_PASSWORD=admin
+    networks:
+      - analytics-network
+    profiles:
+      - with-superset
+
+volumes:
+  iam-data:
+    driver: local
+  clickhouse-data:
+    driver: local
+  superset-home:
+    driver: local
+
+networks:
+  analytics-network:
+    driver: bridge
