@@ -9,8 +9,11 @@ This document describes the SQLite database schema for the Analytics RBAC Tool. 
 erDiagram
     users ||--o{ audit_logs : creates
     users ||--o{ connections : creates
+    users ||--o{ iam_configurations : creates
     connections ||--o{ clickhouse_roles : "manages via"
     connections ||--o{ superset_roles : "manages via"
+    iam_configurations ||--o{ iam_users : "synchronizes"
+    iam_configurations ||--o{ provisioning_tasks : "triggers"
     
     users {
         integer id PK "Primary Key"
@@ -98,6 +101,57 @@ erDiagram
         string description "Config description"
         datetime created_at "Creation timestamp"
         datetime updated_at "Last update"
+    }
+    
+    iam_configurations {
+        integer id PK "Primary Key"
+        string name "Configuration name"
+        string iam_type "saml or scim"
+        string endpoint_url "IAM endpoint URL"
+        string entity_id "SAML Entity ID"
+        string metadata_url "SAML metadata URL"
+        string client_id "SCIM client ID"
+        string client_secret_encrypted "Encrypted client secret"
+        string tenant_id "Tenant/organization ID"
+        json mapping_rules "User attribute mapping"
+        boolean is_active "Configuration status"
+        integer sync_interval_minutes "Sync interval"
+        datetime last_sync "Last synchronization"
+        integer created_by FK "User ID"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update"
+    }
+    
+    iam_users {
+        integer id PK "Primary Key"
+        integer iam_config_id FK "IAM Configuration ID"
+        string external_id "External user ID"
+        string username "Username"
+        string email "Email address"
+        string first_name "First name"
+        string last_name "Last name"
+        json attributes "Additional attributes"
+        boolean is_active "User active status"
+        datetime last_sync "Last synchronization"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update"
+        UNIQUE(iam_config_id, external_id)
+    }
+    
+    provisioning_tasks {
+        integer id PK "Primary Key"
+        integer iam_config_id FK "IAM Configuration ID"
+        string task_type "sync_users or provision_users"
+        string status "pending, running, completed, failed"
+        json parameters "Task parameters"
+        json result "Task result"
+        integer total_items "Total items to process"
+        integer processed_items "Processed items"
+        integer created_by FK "User ID"
+        datetime created_at "Creation timestamp"
+        datetime started_at "Start time"
+        datetime completed_at "Completion time"
+        string error_message "Error details"
     }
 ```
 
