@@ -1,24 +1,7 @@
 # Analytics RBAC Tool - Docker Container
 # Multi-stage build for production
 
-# Stage 1: Frontend Build
-FROM node:18-alpine AS frontend-builder
-
-WORKDIR /app/frontend
-
-# Copy package files
-COPY src/frontend/package*.json ./
-
-# Install dependencies
-RUN npm ci --only=production
-
-# Copy frontend source
-COPY src/frontend/ .
-
-# Build frontend (if needed) or just copy static files
-RUN mkdir -p /app/dist && cp -r . /app/dist/
-
-# Stage 2: Python Dependencies
+# Stage 1: Python Dependencies
 FROM python:3.11-slim AS python-deps
 
 WORKDIR /app
@@ -35,7 +18,7 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Stage 3: Final Image
+# Stage 2: Final Image
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -54,7 +37,7 @@ COPY --from=python-deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY src/backend ./src/backend
-COPY --from=frontend-builder /app/dist ./src/frontend
+COPY src/frontend ./src/frontend
 
 # Copy configuration files
 COPY docker/nginx.conf /etc/nginx/nginx.conf
