@@ -9,50 +9,12 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      # Persistent database storage
       - rbac_data:/data
-      # Docker socket for container mode connections
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      # Custom configuration (optional)
-      - ./config:/app/config:ro
     environment:
-      - APP_ENV=production
-      - DATABASE_PATH=/data/rbac.db
-      - SECRET_KEY=${SECRET_KEY:-default-secret-change-in-production}
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-default-jwt-secret}
-      - LOG_LEVEL=INFO
-      - DEFAULT_ADMIN_USERNAME=admin
-      - DEFAULT_ADMIN_PASSWORD=admin
-    restart: unless-stopped
-    networks:
-      - rbac-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-
-  # Optional: PostgreSQL for production (instead of SQLite)
-  postgres:
-    image: postgres:15-alpine
-    container_name: rbac-postgres
-    environment:
-      - POSTGRES_DB=rbac_tool
-      - POSTGRES_USER=rbac_user
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - rbac-network
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - DATABASE_URL=sqlite:////data/rbac.db
     restart: unless-stopped
 
 volumes:
   rbac_data:
-    driver: local
-  postgres_data:
-    driver: local
-
-networks:
-  rbac-network:
-    driver: bridge

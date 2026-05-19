@@ -1,7 +1,6 @@
 #!/bin/bash
 set -e
 
-# Initialize database if it doesn't exist
 if [ ! -f "/data/rbac.db" ]; then
     echo "Initializing database..."
     python -c "
@@ -13,8 +12,6 @@ print('Database initialized successfully')
 "
 fi
 
-# Set environment variables
 export DATABASE_URL="sqlite:////data/rbac.db"
 
-# Start services via supervisor
-exec "$@"
+exec uvicorn src.backend.app.main:app --host 0.0.0.0 --port 8080

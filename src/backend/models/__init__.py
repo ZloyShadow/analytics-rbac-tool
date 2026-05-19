@@ -9,7 +9,6 @@ from .superset_role import SupersetRole
 from .template import RoleTemplate
 from .audit import AuditLog
 from .config import SystemConfig
-from .iam import IAMConfiguration, IAMUser, ProvisioningTask
 
 __all__ = [
     "Base",
@@ -20,7 +19,4 @@ __all__ = [
     "RoleTemplate",
     "AuditLog",
     "SystemConfig",
-    "IAMConfiguration",
-    "IAMUser",
-    "ProvisioningTask",
 ]

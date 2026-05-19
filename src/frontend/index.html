@@ -4,53 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analytics RBAC Tool</title>
-    <link rel="stylesheet" href="/static/css/base.css">
-    <link rel="stylesheet" href="/static/css/layout.css">
-    <link rel="stylesheet" href="/static/css/components.css">
-    <link rel="stylesheet" href="/static/css/utilities.css">
-    <link rel="stylesheet" href="/static/css/pages.css">
-    <link rel="icon" type="image/svg+xml" href="/static/assets/logo.svg">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <div id="app">
-        <!-- Header will be injected by JavaScript -->
-        <header class="header" id="header">
-            <div class="header-logo">
-                <img src="/static/assets/logo.svg" alt="Analytics RBAC Tool">
-                <span>Analytics RBAC Tool</span>
-            </div>
-            
-            <nav class="header-nav" id="nav">
-                <!-- Navigation will be populated by JavaScript -->
-            </nav>
-            
-            <div class="header-user" id="user-menu">
-                <!-- User menu will be populated by JavaScript -->
-            </div>
-        </header>
+    <header class="header" id="header"></header>
+    <main class="main" id="main">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading application...</p>
+        </div>
+    </main>
 
-        <main class="main-content" id="main-content">
-            <!-- Content will be injected by router -->
-            <div class="loading">
-                <div class="spinner"></div>
-                <p>Loading application...</p>
-            </div>
-        </main>
-
-        <footer class="footer">
-            <div class="footer-content">
-                <span class="version">v1.0.0</span>
-                <span class="status" id="status-indicator">● Connected</span>
-                <span class="copyright">© 2024 Analytics RBAC Tool</span>
-            </div>
-        </footer>
-    </div>
-
-    <!-- JavaScript files -->
-    <script src="/static/js/app.js" type="module"></script>
-    <script src="/static/js/api.js" type="module"></script>
-    <script src="/static/js/auth.js" type="module"></script>
-    <script src="/static/js/router.js" type="module"></script>
-    <script src="/static/js/store.js" type="module"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/pages/login.js"></script>
+    <script src="/static/js/pages/dashboard.js"></script>
+    <script src="/static/js/pages/connections.js"></script>
+    <script src="/static/js/pages/clickhouse.js"></script>
+    <script src="/static/js/pages/superset.js"></script>
+    <script src="/static/js/app.js"></script>
 </body>
 </html>
