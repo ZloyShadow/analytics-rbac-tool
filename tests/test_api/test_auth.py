@@ -17,11 +17,10 @@ def test_login_success(client, db_session):
 
     response = client.post(
         "/api/v1/auth/login",
-        data={"username": "testuser", "password": "testpass123"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"}
+        json={"username": "testuser", "password": "testpass123"},
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     data = response.json()
     assert "access_token" in data
     assert data["token_type"] == "bearer"
@@ -37,8 +36,7 @@ def test_login_success(client, db_session):
 def test_login_invalid_username(client, db_session):
     response = client.post(
         "/api/v1/auth/login",
-        data={"username": "nonexistent", "password": "password"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"}
+        json={"username": "nonexistent", "password": "password"},
     )
     assert response.status_code == 401
     assert response.json()["detail"] == "Incorrect username or password"
@@ -57,8 +55,7 @@ def test_login_invalid_password(client, db_session):
 
     response = client.post(
         "/api/v1/auth/login",
-        data={"username": "validuser", "password": "wrongpass"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"}
+        json={"username": "validuser", "password": "wrongpass"},
     )
     assert response.status_code == 401
 

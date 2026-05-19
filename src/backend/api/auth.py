@@ -1,18 +1,23 @@
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from ..app.database import get_db
 from ..app.security import authenticate_user, create_access_token, verify_token
 from ..app.config import settings
-from ..schemas.auth import Token, UserResponse
+from ..schemas.auth import UserResponse
 from ..models.user import User
 
 router = APIRouter()
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 class LoginResponse(BaseModel):
@@ -23,10 +28,10 @@ class LoginResponse(BaseModel):
 
 @router.post("/login")
 async def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    body: LoginRequest,
     db: Session = Depends(get_db)
 ):
-    user = authenticate_user(db, form_data.username, form_data.password)
+    user = authenticate_user(db, body.username, body.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
